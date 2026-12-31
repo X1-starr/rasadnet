@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>رصدنت | تست اتصال</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Vazirmatn,Tahoma,sans-serif;background:#0e152a;color:#fff;text-align:center;overflow-x:hidden}
+.bg{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.bg i{position:absolute;top:-30%;width:90px;height:160%;background:linear-gradient(transparent,#17e88433,transparent);filter:blur(22px);transform:rotate(30deg);animation:beam 9s linear infinite}
+.bg i:nth-child(2){width:40px;animation-duration:13s;animation-delay:-4s}
+.bg i:nth-child(3){width:150px;animation-duration:17s;animation-delay:-11s;opacity:.6}
+@keyframes beam{from{left:-60%}to{left:140%}}
+main{position:relative;max-width:420px;margin:auto;padding:28px 18px}
+.radar{position:relative;width:150px;height:150px;margin:auto}
+.radar img{width:100%;height:100%;border-radius:50%;position:relative;box-shadow:0 0 40px #17e88455}
+.radar span{position:absolute;inset:0;border:2px solid #17e884;border-radius:50%;animation:wave 2.4s ease-out infinite}
+.radar span+span{animation-delay:1.2s}
+@keyframes wave{from{transform:scale(1);opacity:.8}to{transform:scale(1.5);opacity:0}}
+h1{margin:22px 0 4px;font-size:34px;background:linear-gradient(90deg,#17e884,#12d9f5);-webkit-background-clip:text;background-clip:text;color:transparent}
+p{color:#9fb0d0;line-height:1.9;margin:6px 0 16px}
+.card{background:#151d3acc;border:1px solid #17e88440;border-radius:22px;padding:18px;backdrop-filter:blur(10px);box-shadow:0 12px 40px #0006}
+select,button,a{display:block;width:100%;margin:10px 0;padding:15px;border-radius:14px;font:inherit;font-weight:bold;text-align:center}
+select{background:#0e152a;color:#fff;border:1px solid #1b6f8f}
+button,a{border:0;background:linear-gradient(90deg,#17e884,#12d9f5);color:#06101f;text-decoration:none;box-shadow:0 6px 24px #17e88450}
+button:active,a:active{transform:scale(.97)}button:disabled{opacity:.6}
+[hidden]{display:none}
+.bar{height:6px;border-radius:6px;background:#0e152a;overflow:hidden}
+.bar b{display:block;height:100%;width:0;background:#17e884;box-shadow:0 0 12px #17e884;transition:width .2s}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.tile{background:#0e152a;border-radius:14px;padding:14px 6px;color:#9fb0d0;font-size:13px}
+.tile strong{display:block;font-size:26px;color:#17e884;margin:6px 0}
+.tile.wide{grid-column:1/-1}
+@media(prefers-reduced-motion:reduce){.bg,.radar span{display:none}}
+</style></head><body>
+<div class="bg"><i></i><i></i><i></i></div>
+<main>
+<div class="radar"><span></span><span></span><img src="logo.jpg" alt="رصدنت"></div>
+<h1>رصدنت</h1>
+<p>VPN رو خاموش کن، اپراتورت رو انتخاب کن و تست بگیر.</p>
+<div class="card">
+<select id="op"><option value="mci">همراه اول</option><option value="mtn">ایرانسل</option><option value="tci">مخابرات</option><option value="rtl">رایتل</option><option value="sht">شاتل</option><option value="other">سایر</option></select>
+<button id="go">⚡ شروع تست</button>
+<div class="bar"><b id="bar"></b></div>
+<div class="tiles" id="out" hidden>
+<div class="tile">🇮🇷 داخلی<strong id="ir"></strong><span id="irl"></span></div>
+<div class="tile">🌍 خارجی<strong id="w"></strong><span id="wl"></span></div>
+<div class="tile wide">📉 نوسان (جیتر)<strong id="jit"></strong></div>
+</div>
+<a id="send" hidden>✈️ VPN رو روشن کن و نتیجه رو بفرست</a>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const IR=["https://www.digikala.com/favicon.ico","https://www.aparat.com/favicon.ico","https://www.irna.ir/favicon.ico"];
+const WORLD=["https://www.google.com/generate_204","https://www.cloudflare.com/cdn-cgi/trace","https://www.wikipedia.org/favicon.ico"];
+let done=0;
+async function ping(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),5000),s=performance.now();
+try{await fetch(u+"?r="+Math.random(),{mode:"no-cors",cache:"no-store",signal:c.signal});return performance.now()-s}catch(e){return null}finally{clearTimeout(t)}}
+const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0;
+async function test(list){let ok=[],n=0,jit=[];for(const u of list){await ping(u);let prev=null;for(let i=0;i<5;i++){const v=await ping(u);n++;
+if(v!==null){ok.push(v);if(prev!==null)jit.push(Math.abs(v-prev))}prev=v;$("bar").style.width=(++done/30*100)+"%"}}
+return{ms:avg(ok),loss:Math.round(100*(n-ok.length)/n),jit:avg(jit)}}
+function show(id,r){$(id).textContent=r.loss===100?"✖":r.ms+" ms";$(id+"l").textContent=r.loss===100?"بدون پاسخ":"ناموفق "+r.loss+"٪"}
+$("go").onclick=async()=>{const go=$("go");go.disabled=true;go.textContent="در حال تست…";$("out").hidden=$("send").hidden=true;done=0;$("bar").style.width="0";
+const a=await test(IR),b=await test(WORLD),j=b.jit||a.jit;
+show("ir",a);show("w",b);$("jit").textContent=j+" ms";$("out").hidden=false;go.disabled=false;go.textContent="🔄 تست دوباره";
+const bot=new URLSearchParams(location.search).get("bot");
+if(bot){$("send").href="https://t.me/"+encodeURIComponent(bot)+"?start="+["t",$("op").value,a.ms,a.loss,b.ms,b.loss,j].join("_");$("send").hidden=false}};
+</script></body></html>
