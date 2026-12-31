@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>رصدنت | تست اتصال</title>
+<script async src="https://telegram.org/js/telegram-web-app.js" onload="Telegram.WebApp.ready();Telegram.WebApp.expand()"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;font-family:Vazirmatn,Tahoma,sans-serif;background:#0e152a;color:#fff;text-align:center;overflow-x:hidden}
@@ -65,4 +66,6 @@ const a=await test(IR),b=await test(WORLD),j=b.jit||a.jit;
 show("ir",a);show("w",b);$("jit").textContent=j+" ms";$("out").hidden=false;go.disabled=false;go.textContent="🔄 تست دوباره";
 const bot=new URLSearchParams(location.search).get("bot");
 if(bot){$("send").href="https://t.me/"+encodeURIComponent(bot)+"?start="+["t",$("op").value,a.ms,a.loss,b.ms,b.loss,j].join("_");$("send").hidden=false}};
+
+$("send").onclick=e=>{const t=window.Telegram&&Telegram.WebApp;if(t&&t.initData){e.preventDefault();t.openTelegramLink($("send").href);t.close()}};
 </script></body></html>
